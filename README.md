@@ -1,98 +1,65 @@
-# Django Austin Pets - Demo App (Detailed)
+# Austin Pets — Django REST API
 
-This repository is a compact, production-minded demo project built with **Django 4.2** and **Django REST Framework**. It demonstrates CRUD REST APIs, a third-party API integration, and a simple data visualization. This README now includes file-level descriptions, complexity analysis, and guidance to run, test, and extend the project.
+A Django + Django REST Framework service for a pet-adoption platform: CRUD APIs for pet profiles, a third-party weather integration, and a Chart.js page that visualises adopters' monthly budget by breed. Containerised with Docker Compose and PostgreSQL.
 
----
-## Project contents (high level)
-- `app/` - Django project configuration (`settings.py`, `urls.py`, `wsgi.py`).
-- `pets/` - Main app containing models, serializers, views, URLs, templates, and tests.
-- `static/` - Static assets (JS placeholders).
-- `requirements.txt` - Python dependencies.
-- `Dockerfile`, `docker-compose.yml` - Containerized local dev setup.
-- `.env.example` - Environment variables template.
-- `README.md` - This file (detailed).
-- `assets/images/` - Example images (dog photos, icons) used for documentation/demo.
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-4.2-092E20?logo=django&logoColor=white)
+![DRF](https://img.shields.io/badge/Django%20REST%20Framework-3.15-A30000)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-database-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
----
-## Endpoints & behavior
-1. `GET /api/pets/` - List pets (ordered by newest). Supports pagination when extended. Returns array of pet objects.
-2. `POST /api/pets/` - Create a pet. Accepts JSON body with `name`, `breed`, `age`, `adopted`, `monthly_rent_budget`.
-3. `GET /api/pets/<id>/` - Retrieve pet by id.
-4. `PUT /api/pets/<id>/` - Update pet.
-5. `DELETE /api/pets/<id>/` - Delete pet.
-6. `GET /api/weather/<zip>/` - Fetch current weather from OpenWeatherMap (demo integration).
-7. `GET /pets/visualization/` - HTML page that renders a bar chart of average `monthly_rent_budget` by `breed` using Chart.js.
+## API
 
----
-## How the code works (file-by-file summary)
-- `pets/models.py` - `Pet` model with common fields. Uses Django ORM; typical CRUD maps to SQL operations.
-- `pets/serializers.py` - `PetSerializer` used for input validation and transforming model instances to JSON.
-- `pets/views.py`
-  - `PetListCreateView` (ListCreateAPIView): `list()` performs `Pet.objects.all().order_by('-created_at')` then serializes results.
-  - `PetRetrieveUpdateDestroyView` (RetrieveUpdateDestroyAPIView): standard DRF generic view that fetches by PK and performs update/delete.
-  - `weather_by_zip`: makes an HTTP request to OpenWeatherMap with `requests` and returns a reduced JSON payload.
-  - `rent_visualization_page`: aggregates average budgets by breed with Django ORM's `Avg` and renders the template.
-- `pets/tests.py` - Basic tests for listing and creating pets using DRF test client.
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/pets/` | List pets, newest first |
+| `POST` | `/api/pets/` | Create a pet (`name`, `breed`, `age`, `adopted`, `monthly_rent_budget`) |
+| `GET` | `/api/pets/<id>/` | Retrieve a pet |
+| `PUT` / `PATCH` | `/api/pets/<id>/` | Update a pet |
+| `DELETE` | `/api/pets/<id>/` | Delete a pet |
+| `GET` | `/api/weather/<zip>/` | Current weather for a US ZIP code (OpenWeatherMap) |
+| `GET` | `/pets/visualization/` | Bar chart of average monthly budget by breed |
+| | `/admin/` | Django admin |
 
----
-## Complexity analysis (time & space)
-> Note: Complexity refers to server-side operations per request, ignoring network latency and DB internal indexing/optimizations.
+## Design
 
-### `GET /api/pets/` (list)
-- **Time**: O(n) where n = number of pets returned (ORM fetch + serialization). If the database returns m rows but you paginate to k, cost is O(k) for serialization; DB cost depends on query plan and indexes.
-- **Space**: O(n) for the serialized response size in memory (proportional to number of objects returned and fields per object).
+- **Models / serializers** – a single `Pet` model validated and serialised by `PetSerializer`.
+- **Views** – DRF generic views (`ListCreateAPIView`, `RetrieveUpdateDestroyAPIView`) for CRUD; a function view proxies OpenWeatherMap and returns a trimmed payload.
+- **Reporting** – the visualisation view aggregates with the ORM (`Avg` grouped by breed), so the database does the heavy lifting.
+- **Configuration** – settings from environment variables (`.env`), database URL parsing with `dj-database-url`, Gunicorn for serving.
 
-### `POST /api/pets/` (create)
-- **Time**: O(1) for model validation and insert (constant-time operations per request). DB insertion depends on indices and constraints but is typically amortized O(1).
-- **Space**: O(1) extra memory for the created object and serializer temp structures.
+### Complexity
 
-### `GET /api/pets/<id>/`, `PUT`, `DELETE`
-- **Time**: O(1) for the ORM lookup by primary key (indexed), plus O(1) for update/delete/serialize. Worst case O(log n) if DB uses tree-based indexes—practically constant for single-row PK lookups.
-- **Space**: O(1).
+| Operation | Time | Notes |
+|---|---|---|
+| List pets | O(n) | add pagination to make it O(page size) |
+| Create / retrieve / update / delete | O(1) | primary-key lookups are indexed |
+| Weather lookup | O(1) server work | latency dominated by the external API; cache in production |
+| Breed visualisation | O(b) | b = distinct breeds, aggregation runs in SQL |
 
-### `GET /api/weather/<zip>/`
-- **Time**: O(1) on server side for processing, but overall latency includes network call to OpenWeatherMap (depends on external service response time).
-- **Space**: O(1) for the small JSON subset returned.
+## Run it
 
-### `GET /pets/visualization/`
-- **Time**: O(b) where b = number of distinct breeds (aggregation uses GROUP BY; DB handles aggregation). Serializing b buckets and rendering chart is linear in b.
-- **Space**: O(b) for arrays passed to template/JS.
+```bash
+git clone https://github.com/SumitDendage/django_austin_pets-project-.git austin-pets
+cd austin-pets
+cp .env.example .env            # set DJANGO_SECRET_KEY and OPENWEATHER_API_KEY
+docker-compose up --build       # Django on http://localhost:8000 + PostgreSQL
+```
 
-### Notes on scaling
-- Add pagination (limit/offset or cursor) to keep `GET /api/pets/` time/space O(k) for constant page size.
-- Use DB indexes on commonly filtered fields (e.g., `breed`, `created_at`) to keep queries fast.
-- For large datasets or heavy aggregation, consider pre-aggregated tables or scheduled jobs to cache reports.
+Without Docker, point `DATABASE_URL` in `.env` at any PostgreSQL database, then:
 
----
-## Where complexity matters in this repo (practical suggestions)
-- Serialization can be a hotspot; keep payloads minimal (select only required fields).
-- Avoid `N+1` problems by using `select_related` or `prefetch_related` when joining related models (not present in this simple model but keep in mind when expanding).
-- Rate-limit or cache third-party API calls (weather endpoint) to avoid hitting external API limits and reduce response latency.
-- For visualization with larger data, return a paginated or aggregated API (e.g., monthly averages) rather than raw per-row dumps.
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+python manage.py test           # API tests in pets/tests.py
+```
 
----
-## Assets & photos
-The `assets/images/` folder contains sample dog photos and icons used for documentation. These are small placeholder images included for demos and should be replaced with production-ready media if needed.
+## Next steps
 
----
-## Running locally (quick recap)
-1. Copy `.env.example` to `.env` and configure settings.
-2. `docker-compose up --build` — runs Postgres and Django dev server.
-3. Open `http://localhost:8000/api/pets/` or `http://localhost:8000/pets/visualization/`.
+Authentication on write endpoints (JWT), pagination and filtering, caching of weather responses, and photo uploads with object storage.
 
----
-## Tests
-Run `python manage.py test` to execute the demo tests in `pets/tests.py`.
+## Author
 
----
-## Extending & production notes
-- Add authentication (JWT or session) if exposing write endpoints.
-- Add pagination, filtering, and ordering (DRF provides utilities).
-- Move static files to CDN and configure proper media storage for photos.
-- Secure secrets and use environment-specific settings (e.g., `django-environ` or separate settings modules).
-
----
-If you'd like, I can also:
-- Generate a `docs/` folder with per-file code snippets and annotated complexity for every function.
-- Add more realistic sample images (with different breeds) into `assets/images/`.
-- Push the repo to a GitHub repository and create a PR-ready structure with CI (GitHub Actions).
+**Sumit Dendage** · [GitHub](https://github.com/SumitDendage) · [LinkedIn](https://www.linkedin.com/in/sumit-dendage-636a50201) · [Medium](https://dendagesumitbalkrishna123.medium.com)
