@@ -1,0 +1,12 @@
+{
+  "name": "austin-pets-demo",
+  "private": true,
+  "description": "Serverless live demo of the Austin Pets Django REST API (Netlify Functions + Blobs).",
+  "type": "module",
+  "scripts": {
+    "test:demo": "node --test demo-tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

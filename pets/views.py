@@ -19,7 +19,7 @@ class PetRetrieveUpdateDestroyView(generics.RetrieveUpdateDestroyAPIView):
 def weather_by_zip(request, zipcode):
     api_key = os.getenv('OPENWEATHER_API_KEY')
     if not api_key:
-        return JsonResponse({'detail':'OPENWEATHER_API_KEY not configured'}, status=500)
+        return JsonResponse({'detail':'OPENWEATHER_API_KEY not configured'}, status=503)
     try:
         resp = requests.get(
             'https://api.openweathermap.org/data/2.5/weather',

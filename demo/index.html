@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Austin Pets · Django REST API live demo</title>
+  <meta name="description" content="Live demo of the Austin Pets Django REST Framework API: pet CRUD, breed budget analytics and a weather integration.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div>
+        <h1>🐾 Austin Pets</h1>
+        <p class="lede">Pet-adoption REST API built with <strong>Django + Django REST Framework</strong>. This page talks to a live serverless mirror of the API: same routes, payloads and validation.</p>
+      </div>
+      <nav class="top-links">
+        <a href="https://github.com/SumitDendage/django_austin_pets-project-" target="_blank" rel="noopener">Source on GitHub</a>
+        <a href="#api">API reference</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="mode-banner" class="banner" hidden></div>
+
+    <section class="tiles" aria-label="Summary">
+      <div class="tile"><span class="tile-label">Pets listed</span><span class="tile-value" id="t-total">–</span></div>
+      <div class="tile"><span class="tile-label">Adopted</span><span class="tile-value" id="t-adopted">–</span></div>
+      <div class="tile"><span class="tile-label">Avg. monthly rent budget</span><span class="tile-value" id="t-budget">–</span></div>
+      <div class="tile"><span class="tile-label">Breeds</span><span class="tile-value" id="t-breeds">–</span></div>
+    </section>
+
+    <div class="grid">
+      <section class="card" id="chart">
+        <div class="card-head">
+          <h2>Average monthly rent budget by breed</h2>
+          <span class="muted small">USD · <code>GET /api/stats/breeds/</code></span>
+        </div>
+        <div class="chart-box viz-root"><canvas id="rentChart" role="img" aria-label="Bar chart of average monthly rent budget by breed"></canvas></div>
+        <details class="small">
+          <summary>Show as table</summary>
+          <table class="mini"><thead><tr><th>Breed</th><th class="num">Pets</th><th class="num">Avg budget</th></tr></thead><tbody id="breed-rows"></tbody></table>
+        </details>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Add a pet</h2><span class="muted small"><code>POST /api/pets/</code></span></div>
+        <form id="pet-form" novalidate>
+          <label>Name <span class="req">*</span><input name="name" maxlength="100" required placeholder="e.g. Biscuit"></label>
+          <label>Breed<input name="breed" maxlength="100" placeholder="e.g. Corgi" list="breed-list"></label>
+          <datalist id="breed-list"></datalist>
+          <div class="row2">
+            <label>Age (years)<input name="age" type="number" min="0" max="40" value="1"></label>
+            <label>Rent budget / month<input name="monthly_rent_budget" type="number" min="0" step="50" value="1200"></label>
+          </div>
+          <label class="check"><input name="adopted" type="checkbox"> Already adopted</label>
+          <div id="form-errors" class="errors" role="alert"></div>
+          <button type="submit" class="btn primary">Create pet</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Pets</h2>
+        <div class="head-actions">
+          <input id="filter" type="search" placeholder="Filter by name or breed" aria-label="Filter pets">
+          <button id="reset" class="btn ghost" type="button" title="Restore the sample data">Reset demo data</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="pets">
+          <thead><tr><th>ID</th><th>Name</th><th>Breed</th><th class="num">Age</th><th class="num">Budget</th><th>Status</th><th>Created</th><th></th></tr></thead>
+          <tbody id="pet-rows"><tr><td colspan="8" class="muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="api">
+      <div class="card-head"><h2>API explorer</h2><span class="muted small">Responses come from the live API</span></div>
+      <div class="endpoints">
+        <button class="ep" data-method="GET" data-path="/api/pets/"><b>GET</b> /api/pets/</button>
+        <button class="ep" data-method="GET" data-path="/api/pets/1/"><b>GET</b> /api/pets/1/</button>
+        <button class="ep" data-method="GET" data-path="/api/stats/breeds/"><b>GET</b> /api/stats/breeds/</button>
+        <button class="ep" data-method="GET" data-path="/api/weather/78701/"><b>GET</b> /api/weather/78701/</button>
+        <button class="ep" data-method="POST" data-path="/api/pets/" data-body='{"breed":"Poodle"}'><b>POST</b> /api/pets/ <span class="muted">(invalid)</span></button>
+      </div>
+      <pre id="api-out" class="out" aria-live="polite">Pick an endpoint to send a request.</pre>
+      <table class="mini ref">
+        <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>GET</td><td><code>/api/pets/</code></td><td>List pets, newest first</td></tr>
+          <tr><td>POST</td><td><code>/api/pets/</code></td><td>Create a pet (<code>name</code>, <code>breed</code>, <code>age</code>, <code>adopted</code>, <code>monthly_rent_budget</code>)</td></tr>
+          <tr><td>GET · PUT · PATCH · DELETE</td><td><code>/api/pets/&lt;id&gt;/</code></td><td>Retrieve, update or delete a pet</td></tr>
+          <tr><td>GET</td><td><code>/api/weather/&lt;zip&gt;/</code></td><td>Current weather for a US ZIP (OpenWeatherMap, needs <code>OPENWEATHER_API_KEY</code>)</td></tr>
+          <tr><td>GET</td><td><code>/pets/visualization/</code></td><td>Chart.js page of average budget by breed (Django template)</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <span>Built by <a href="https://github.com/SumitDendage" target="_blank" rel="noopener">Sumit Dendage</a> · Django 4.2 · DRF 3.15 · PostgreSQL · Docker</span>
+    <span class="muted">Demo data is shared by all visitors and can be reset at any time.</span>
+  </footer>
+
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

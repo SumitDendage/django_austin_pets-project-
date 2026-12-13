@@ -1,0 +1,16 @@
+# Live demo: static dashboard (demo/) + a serverless mirror of the REST API.
+# The Django project itself runs with Docker / Gunicorn (see README).
+[build]
+  publish = "demo"
+  functions = "netlify/functions"
+  command = "npm ci"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"

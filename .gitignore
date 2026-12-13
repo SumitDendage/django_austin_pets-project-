@@ -3,3 +3,6 @@ __pycache__/
 db.sqlite3
 .env
 /staticfiles
+node_modules/
+.netlify/
+.venv/
