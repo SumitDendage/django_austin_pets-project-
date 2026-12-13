@@ -3,13 +3,13 @@
 A Django + Django REST Framework service for a pet-adoption platform: CRUD APIs for pet profiles, a third-party weather integration, and a Chart.js page that visualises adopters' monthly budget by breed. Containerised with Docker Compose and PostgreSQL.
 
 <!-- live:start -->
-[![Live demo](https://img.shields.io/badge/Live%20demo-sumitdendage--austin--pets.netlify.app-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://sumitdendage-austin-pets.netlify.app)
+[![Live demo](https://img.shields.io/badge/Live%20demo-sumitdendage--projects.netlify.app%2Faustin--pets-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://sumitdendage-projects.netlify.app/austin-pets/)
 [![CI](https://github.com/SumitDendage/django_austin_pets-project-/actions/workflows/ci.yml/badge.svg)](https://github.com/SumitDendage/django_austin_pets-project-/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**Live demo: [sumitdendage-austin-pets.netlify.app](https://sumitdendage-austin-pets.netlify.app)**
+**Live demo: [sumitdendage-projects.netlify.app/austin-pets](https://sumitdendage-projects.netlify.app/austin-pets/)**
 
-[![Screenshot of the live site](docs/screenshot.jpg)](https://sumitdendage-austin-pets.netlify.app)
+[![Screenshot of the live site](docs/screenshot.jpg)](https://sumitdendage-projects.netlify.app/austin-pets/)
 <!-- live:end -->
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
